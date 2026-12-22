@@ -66,7 +66,7 @@ An intelligent Telegram sales bot integrated with Odoo 17, powered by LLM (Local
 ## 📦 Project Structure
 
 ```
-e:/odoo_work/
+AI-ERP-Sales-Agent/
 ├── backend/
 │   ├── agent/
 │   │   ├── sales_agent.py           # Core agent logic
@@ -98,10 +98,12 @@ e:/odoo_work/
 │   ├── vector_store/                # ChromaDB data
 │   └── products_catalog.json        # Product catalog for RAG
 ├── tests/
-│   ├── test_phase1.py               # Conversation memory tests
-│   ├── test_json_parser.py          # JSON parser tests
-│   ├── test_agent.py                # Agent tests
-│   └── test_odoo.py                 # Odoo service tests (mocked)
+│   ├── test_agent_parsing.py        # Intent, JSON parsing and product matching tests
+│   └── test_product_matcher.py      # Product selection-rule tests
+├── test_phase1.py                   # Conversation memory tests
+├── test_json_parser.py              # JSON parser tests
+├── test_agent.py                    # Agent tests
+├── test_odoo.py                     # Odoo service tests (mocked)
 ├── .env.example                     # Environment variables template
 ├── docker-compose.yml               # Docker Compose configuration
 ├── README.md                        # This file
@@ -124,11 +126,11 @@ e:/odoo_work/
 
 ```bash
 # Clone/navigate to project
-cd e:/odoo_work
+cd AI-ERP-Sales-Agent
 
 # Create virtual environment
 python -m venv venv
-source venv/Scripts/activate  # Windows: venv\Scripts\activate
+source venv/bin/activate  # Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install -r requirements.txt
