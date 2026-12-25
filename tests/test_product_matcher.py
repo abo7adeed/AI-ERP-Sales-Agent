@@ -64,3 +64,22 @@ def test_empty_message_returns_none():
 
 def test_message_without_a_known_product_returns_none():
     assert find_product_in_message("عايز جراب وشاحن", PHONES_WITH_SPECS) is None
+
+PROCESSOR_SPECS = [
+    {"id": 7, "name": "Galaxy S23 Ultra", "ram": "12GB", "processor": "Snapdragon 8 Gen 2"},
+    {"id": 8, "name": "Redmi Note 13", "ram": "8GB", "processor": "Snapdragon 685"},
+]
+
+
+def test_a_processor_model_number_does_not_beat_the_ram_asked_for():
+    # "8" only appears inside the Galaxy's processor name, so it must not win
+    # over the phone that actually has 8GB of RAM.
+    matched = find_product_in_message("عايز موبايل رام 8", PROCESSOR_SPECS)
+    assert matched is not None
+    assert matched["id"] == 8
+
+
+def test_a_processor_name_in_the_message_still_matches():
+    matched = find_product_in_message("عايز حاجة بمعالج snapdragon 685", PROCESSOR_SPECS)
+    assert matched is not None
+    assert matched["id"] == 8
