@@ -38,6 +38,12 @@ def _extract_numbers(text: str) -> set[str]:
     return set(re.findall(r"\d+", text))
 
 
+# A number is a specification only in these fields. Inside a processor name
+# ("Snapdragon 8 Gen 2") a bare digit belongs to the model name, and matching it
+# made a 12GB phone outrank the 8GB one a customer asked for.
+NUMERIC_SPEC_FIELDS = ("ram", "storage", "camera", "battery")
+
+
 def _count_spec_matches(message: str, product: dict[str, Any]) -> int:
     """Count spec field tokens from the product that appear in the message."""
     normalized_message = _normalize_text(message)
@@ -51,16 +57,18 @@ def _count_spec_matches(message: str, product: dict[str, Any]) -> int:
         if normalized_val in normalized_message:
             score += 2  # full value match is strongest
             continue
-        # Check individual tokens
+        # Check individual word tokens; a token that is only digits is a model
+        # number, so it is left to the number check below.
         for token in normalized_val.split():
-            if len(token) > 1 and token in normalized_message:
+            if len(token) > 1 and any(character.isalpha() for character in token) and token in normalized_message:
                 score += 1
                 break
         else:
             # Check if numbers in the value appear in the message (unit-agnostic)
-            val_numbers = _extract_numbers(normalized_val)
-            if val_numbers and val_numbers & message_numbers:
-                score += 1
+            if field in NUMERIC_SPEC_FIELDS:
+                val_numbers = _extract_numbers(normalized_val)
+                if val_numbers and val_numbers & message_numbers:
+                    score += 1
     return score
 
 
